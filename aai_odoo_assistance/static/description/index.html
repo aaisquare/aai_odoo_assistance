@@ -1,29 +1,38 @@
 <section class="oe_container">
     <div class="oe_row oe_spaced">
-        <h2 class="oe_slogan" style="color:#0F172A;">AI Assistant for Odoo</h2>
-        <h3 class="oe_slogan">Ask your Odoo anything, in plain language</h3>
+        <h2 class="oe_slogan" style="color:#0a0a0a;">AI Odoo Assistant &amp; AI Agent</h2>
+        <h3 class="oe_slogan">Chat with your Odoo data like ChatGPT, in plain language</h3>
+        <p style="text-align:center;font-size:15px;">
+            <b>Odoo 16 · 17 · 18 · 19 · 20</b> &nbsp;|&nbsp; <b>Community &amp; Enterprise</b> &nbsp;|&nbsp; On-premise &amp; Odoo.sh
+            &nbsp;|&nbsp; <b>20 free questions</b>
+        </p>
         <div class="oe_span12">
             <p class="oe_mt32" style="font-size:16px;">
-                A chat window inside Odoo that answers questions about your sales, purchases, invoices, stock,
-                customers and CRM from your <b>live data</b>, with the access rights of the user who asks.
-                Start with <b>20 free questions</b>: install, go to Settings &gt; AI Assistant and click Activate.
+                An Odoo AI assistant that answers questions about your sales, purchases, invoices, stock, customers and
+                CRM from your <b>live data</b>. Ask &ldquo;Which customers have overdue payments?&rdquo; or
+                &ldquo;Give me the PDF of S00125&rdquo; and get the answer, the figures and a link to the records in
+                seconds. It works like a read-only AI agent: it decides which Odoo records answer your question, reads
+                them with the access rights of the user who asks, and never changes anything.
             </p>
-            <img src="banner.png" class="img img-fluid" style="border:1px solid #e2e8f0;border-radius:8px;" alt="AI Assistant answering a question"/>
+            <img src="banner.png" class="img img-fluid" style="border:1px solid #e5e5e5;border-radius:8px;"
+                 alt="AI Assistant for Odoo answering a question about top customers from live Odoo data"/>
         </div>
     </div>
 </section>
 
 <section class="oe_container oe_dark">
     <div class="oe_row oe_spaced">
-        <h3 class="oe_slogan">Why teams use it</h3>
+        <h3 class="oe_slogan">Why teams choose this AI Odoo assistant</h3>
         <div class="oe_span12">
             <ul style="font-size:15px;line-height:1.8;">
-                <li><b>Read-only</b>: it never creates, changes or deletes anything.</li>
+                <li><b>Read-only and safe</b>: it never creates, changes or deletes anything.</li>
                 <li><b>Respects permissions</b>: every read runs as the user who asked (access rights, record rules, companies).</li>
                 <li><b>Documents in one click</b>: quotation, order, invoice and vendor bill PDFs, and links to open the records.</li>
                 <li><b>Accurate figures</b>: totals, counts and rankings are computed by the database, not guessed by the AI.</li>
-                <li><b>Follows the conversation</b>: "and the PDF of it?" works.</li>
+                <li><b>Follows the conversation</b>: &ldquo;and the PDF of it?&rdquo; works.</li>
                 <li><b>Replies in your language</b>.</li>
+                <li><b>No upgrade needed</b>: AI assistance on Odoo 16, 17 and 18 as well as 19 and 20.</li>
+                <li><b>No OpenAI API key needed</b>: a free demo key is filled in for you.</li>
             </ul>
         </div>
     </div>
@@ -31,30 +40,86 @@
 
 <section class="oe_container">
     <div class="oe_row oe_spaced">
-        <h3 class="oe_slogan">1. Activate in Settings</h3>
-        <div class="oe_span12">
-            <p style="font-size:15px;">After installing, the chat stays hidden. Go to <b>Settings &gt; AI Assistant</b> and click
-            <b>Activate</b>: a free demo key is already filled in.</p>
-            <img src="screenshots/settings-activate.png" class="img img-fluid" style="border:1px solid #e2e8f0;" alt="Settings"/>
-            <p class="oe_mt16" style="font-size:15px;">The <b>Ask AI</b> button and the <b>AI Assistant</b> app appear for users in the
-            <i>AI Assistant User</i> group.</p>
-            <p class="oe_mt16" style="font-size:15px;">Only the main administrator gets this permission at installation.
-            Give it to other users in <b>Settings &gt; Users &gt; (user) &gt; Access Rights &gt; AI Assistant</b>:
-            set it to <b>AI Assistant User</b>, then the user reloads the page.</p>
-            <img src="screenshots/user-access.png" class="img img-fluid" style="border:1px solid #e2e8f0;" alt="AI Assistant permission"/>
-            <img src="screenshots/activated.png" class="img img-fluid" style="border:1px solid #e2e8f0;" alt="Activated"/>
+        <h3 class="oe_slogan">What you can ask</h3>
+        <div class="oe_span6">
+            <p style="font-size:15px;"><b>Sales &amp; CRM</b></p>
+            <ul style="font-size:15px;line-height:1.8;">
+                <li>What is the total value of all open quotations?</li>
+                <li>Top 5 customers this month</li>
+                <li>Give me the confirmation PDF of S00125</li>
+            </ul>
+            <p style="font-size:15px;"><b>Purchase</b></p>
+            <ul style="font-size:15px;line-height:1.8;">
+                <li>Which RFQ has the lowest amount?</li>
+                <li>Which purchase orders are waiting for a vendor bill?</li>
+                <li>Show the vendor bill for P00042</li>
+            </ul>
+        </div>
+        <div class="oe_span6">
+            <p style="font-size:15px;"><b>Invoicing &amp; Accounting</b></p>
+            <ul style="font-size:15px;line-height:1.8;">
+                <li>Which customers have overdue payments?</li>
+                <li>How many unpaid invoices do we have?</li>
+                <li>Payments received this week</li>
+            </ul>
+            <p style="font-size:15px;"><b>Inventory</b></p>
+            <ul style="font-size:15px;line-height:1.8;">
+                <li>How much stock do we have of FURN-7800?</li>
+                <li>Which deliveries are late?</li>
+                <li>What do we need to reorder?</li>
+            </ul>
         </div>
     </div>
 </section>
 
 <section class="oe_container oe_dark">
     <div class="oe_row oe_spaced">
-        <h3 class="oe_slogan">2. Ask questions</h3>
+        <h3 class="oe_slogan">1. Install and activate in Settings</h3>
         <div class="oe_span12">
-            <img src="screenshots/chat-open.png" class="img img-fluid" style="border:1px solid #e2e8f0;" alt="Chat window"/>
-            <img src="screenshots/answer.png" class="img img-fluid oe_mt16" style="border:1px solid #e2e8f0;" alt="Answer"/>
-            <img src="screenshots/pdf-download.png" class="img img-fluid oe_mt16" style="border:1px solid #e2e8f0;" alt="PDF download"/>
-            <img src="screenshots/full-page.png" class="img img-fluid oe_mt16" style="border:1px solid #e2e8f0;" alt="Full page"/>
+            <p style="font-size:15px;">After installing, the chat stays hidden. Go to <b>Settings &gt; AI Assistant</b> and click
+            <b>Activate</b>: a free demo key is already filled in.</p>
+            <img src="screenshots/settings-activate.png" class="img img-fluid" style="border:1px solid #e5e5e5;"
+                 alt="Odoo Settings, AI Assistant section with the Activate button"/>
+            <p class="oe_mt16" style="font-size:15px;">The <b>Ask AI</b> button and the <b>AI Assistant</b> app appear for users in the
+            <i>AI Assistant User</i> group.</p>
+            <p class="oe_mt16" style="font-size:15px;">Only the main administrator gets this permission at installation.
+            Give it to other users in <b>Settings &gt; Users &gt; (user) &gt; Access Rights &gt; AI Assistant</b>:
+            set it to <b>AI Assistant User</b>, then the user reloads the page.</p>
+            <img src="screenshots/user-access.png" class="img img-fluid" style="border:1px solid #e5e5e5;"
+                 alt="Odoo user access rights with the AI Assistant User group"/>
+            <img src="screenshots/activated.png" class="img img-fluid" style="border:1px solid #e5e5e5;"
+                 alt="AI Assistant activated in Odoo settings"/>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h3 class="oe_slogan">2. Ask your Odoo anything</h3>
+        <div class="oe_span12">
+            <img src="screenshots/chat-open.png" class="img img-fluid" style="border:1px solid #e5e5e5;"
+                 alt="Odoo AI chatbot window open inside Odoo"/>
+            <img src="screenshots/answer.png" class="img img-fluid oe_mt16" style="border:1px solid #e5e5e5;"
+                 alt="Odoo AI assistant answer with figures and links to records"/>
+            <img src="screenshots/pdf-download.png" class="img img-fluid oe_mt16" style="border:1px solid #e5e5e5;"
+                 alt="Downloading an Odoo document PDF from the AI chat"/>
+            <img src="screenshots/full-page.png" class="img img-fluid oe_mt16" style="border:1px solid #e5e5e5;"
+                 alt="AI Assistant app full-page chat in Odoo"/>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h3 class="oe_slogan">AI Assistant vs Odoo's built-in AI</h3>
+        <div class="oe_span12">
+            <p style="font-size:15px;">Odoo documents its own Ask AI and AI agents from Odoo 19. Choose this module if:</p>
+            <ul style="font-size:15px;line-height:1.8;">
+                <li>You run Odoo 16, 17 or 18 and don't want to upgrade just to get AI.</li>
+                <li>You use Odoo Community, Enterprise or Odoo.sh: it works the same on each.</li>
+                <li>You want a read-only assistant that can never change your data.</li>
+                <li>You want answers with figures, PDFs and links to the exact records.</li>
+            </ul>
         </div>
     </div>
 </section>
@@ -77,11 +142,34 @@
 
 <section class="oe_container oe_dark">
     <div class="oe_row oe_spaced">
-        <h3 class="oe_slogan">After the 20 free questions</h3>
-        <div class="oe_span12">
-            <p style="font-size:15px;">Subscribe to <b>Starter</b> (1 database) or <b>Pro</b> (2 databases), both with unlimited questions.
+        <h3 class="oe_slogan">Frequently asked questions</h3>
+        <div class="oe_span12" style="font-size:15px;line-height:1.7;">
+            <p><b>Is it like ChatGPT for Odoo?</b><br/>
+            Yes: you chat in plain language and it answers from your own Odoo records, with the asking user's permissions.</p>
+            <p><b>Is it an Odoo AI agent?</b><br/>
+            It is a read-only AI agent: it decides which records answer your question, reads them and replies with figures,
+            PDFs and links. It never creates, edits or deletes anything.</p>
+            <p><b>Does it work on Odoo Community?</b><br/>
+            Yes. It works the same on Community and Enterprise, on-premise or on Odoo.sh, for Odoo 16, 17, 18, 19 and 20.</p>
+            <p><b>Which Odoo apps does it understand?</b><br/>
+            Sales, Purchase, Invoicing / Accounting, Inventory, Contacts, CRM and products. It only offers what is installed.</p>
+            <p><b>What happens after the 20 free questions?</b><br/>
+            Subscribe to <b>Starter</b> (1 database) or <b>Pro</b> (2 databases), both with unlimited questions.
             Paste your licence key in Settings &gt; AI Assistant and click Activate.</p>
-            <p style="font-size:15px;">Contact: <b>odoo@aaisquare.com</b> · <a href="https://aaisquare.com/products/odoo-ai-assistant">aaisquare.com</a></p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h3 class="oe_slogan">Learn more and get help</h3>
+        <div class="oe_span12" style="font-size:15px;line-height:1.8;">
+            <ul>
+                <li>Product page, plans and demo: <a href="https://aaisquare.com/products/odoo-ai-assistant" target="_blank">aaisquare.com/products/odoo-ai-assistant</a></li>
+                <li>Guide: <a href="https://aaisquare.com/guides/odoo-ai-agents-and-assistants" target="_blank">Odoo AI agents and assistants: your options</a></li>
+                <li>Guide: <a href="https://aaisquare.com/guides/chatgpt-with-odoo" target="_blank">How to use ChatGPT with Odoo</a></li>
+                <li>Support: <b>odoo@aaisquare.com</b></li>
+            </ul>
         </div>
     </div>
 </section>
