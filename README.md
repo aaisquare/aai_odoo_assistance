@@ -1,4 +1,4 @@
-# AI Assistant for Odoo 20.0, by AAI Square
+# AI Odoo Assistant & AI Agent for Odoo 20.0, by AAI Square
 
 Ask your Odoo anything in plain language. **AI Assistant** adds a chat window to Odoo that answers questions
 about your sales, purchases, invoices, stock, customers and CRM from your **live data**, with the access
