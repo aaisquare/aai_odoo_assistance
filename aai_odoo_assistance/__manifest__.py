@@ -1,11 +1,11 @@
 {
-    'name': 'AI Assistant by AAI Square',
+    'name': 'AI Odoo Assistant & AI Agent | Odoo AI Chatbot',
     'version': '19.0.1.0.0',
-    'summary': 'Ask questions about your Odoo data in plain language',
+    'summary': 'AI Odoo assistant and AI agent by AAI Square: chat with your live Odoo data like ChatGPT. Read-only, respects user permissions. Sales, Purchase, Invoicing, Inventory, CRM. Community & Enterprise.',
     'description': """
-AI Assistant by AAI Square
-==========================
-A chat assistant inside Odoo: ask about sales, purchases, invoices, stock,
+AI Odoo Assistant & AI Agent
+============================
+A ChatGPT-style AI chat assistant inside Odoo (Community and Enterprise, Odoo 16 to 20): ask about sales, purchases, invoices, stock,
 customers and more in plain language, and get answers from your live data.
 
 Getting started
