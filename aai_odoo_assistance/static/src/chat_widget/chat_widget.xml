@@ -130,13 +130,20 @@
                         </div>
                     </t>
 
-                    <!-- Typing indicator -->
+                    <!-- Answer in progress: the words received so far, else typing dots + what the AI is doing -->
                     <div t-if="this.state.loading" class="o_aai_assistant_msg o_aai_assistant_msg_assistant">
                         <div class="o_aai_assistant_avatar o_aai_assistant_avatar_bot"><i class="oi" data-icon="wand_stars"/></div>
                         <div class="o_aai_assistant_body">
-                            <div class="o_aai_assistant_bubble o_aai_assistant_typing">
-                                <span/><span/><span/>
+                            <div t-if="this.state.draft" class="o_aai_assistant_bubble">
+                                <div class="o_aai_assistant_text o_aai_assistant_streaming"
+                                     t-out="this.renderContent({ role: 'assistant', content: this.state.draft })"/>
                             </div>
+                            <t t-else="">
+                                <div class="o_aai_assistant_bubble o_aai_assistant_typing">
+                                    <span/><span/><span/>
+                                </div>
+                                <div t-if="this.state.status" class="o_aai_assistant_progress" t-out="this.state.status"/>
+                            </t>
                         </div>
                     </div>
                 </div>

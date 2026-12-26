@@ -14,11 +14,27 @@ MAX_ROUNDS = 15                       # backend <-> Odoo round trips for one que
 SAFE_URL = re.compile(r'^(/(?!/)|https?://)', re.I)   # relative Odoo URL or http(s); never javascript:
 
 
+def drain(generator):
+    """Run a generator to the end, ignoring what it yields; returns its return value."""
+    while True:
+        try:
+            next(generator)
+        except StopIteration as done:
+            return done.value
+
+
 class AaiAssistant(models.AbstractModel):
     _name = 'aai.assistant'
     _description = 'AI Assistant'
 
     def chat(self, user_message, conversation_id=None):
+        """Ask one question and wait for the answer. Returns ``{'conversation_id', 'message'}``
+        or ``{'conversation_id', 'error'}``."""
+        return drain(self._chat_stream(user_message, conversation_id, stream=False))
+
+    def _chat_stream(self, user_message, conversation_id=None, stream=True):
+        """Generator version of ``chat``: yields the backend's progress events while it works
+        (``status`` / ``token`` / ``reset``, see aai.client) and returns the same result as ``chat``."""
         user_message = (user_message or '').strip()
         if not user_message:
             raise UserError(_('Please type a question.'))
@@ -35,26 +51,26 @@ class AaiAssistant(models.AbstractModel):
             'conversation_id': conversation.id, 'role': 'user', 'content': user_message})
 
         try:
-            return self._relay(conversation, user_message, history)
+            return (yield from self._relay(conversation, user_message, history, stream))
         except UserError as e:
             # backend unreachable, licence problem...: keep the conversation, show the reason
             return {'conversation_id': conversation.id, 'error': str(e)}
 
-    def _relay(self, conversation, user_message, history):
+    def _relay(self, conversation, user_message, history, stream):
         client = self.env['aai.client']
         gateway = self.env['aai.gateway']
         budget = {'used': 0}
-        response = client.chat({
+        response = yield from client.chat({
             'conversation_id': str(conversation.id),
             'message': user_message,
             'history': history,
             'user': self._user_info(),
-        })
+        }, stream)
         for _round in range(MAX_ROUNDS):
             kind = response.get('type')
             if kind == 'data_requests':
                 results = gateway._run_requests(response.get('requests'), conversation, budget)
-                response = client.chat_continue(response.get('session'), results)
+                response = yield from client.chat_continue(response.get('session'), results, stream)
                 continue
             if kind == 'answer':
                 return self._store_answer(conversation, response)

@@ -28,6 +28,9 @@ PARAM_SECRET = 'aai_odoo_assistance.client_secret'
 PARAM_URL = 'aai_odoo_assistance.backend_url'
 PARAM_STATUS = 'aai_odoo_assistance.license_status'
 
+# streamed events shown while the backend works; any other event type is its final reply
+PROGRESS_EVENTS = ('status', 'token', 'reset')
+
 
 class AaiClient(models.AbstractModel):
     _name = 'aai.client'
@@ -64,6 +67,32 @@ class AaiClient(models.AbstractModel):
     # ------------------------------------------------------------------- http
 
     def _post(self, path, payload, signed=True):
+        return self._read(self._send(path, payload, signed), signed)
+
+    def _post_stream(self, path, payload):
+        """Generator version of ``_post``: asks the backend to stream (Server-Sent Events), yields its
+        progress events (``status`` / ``token`` / ``reset``) as they arrive and *returns* its final
+        reply (``answer``, ``data_requests``, ``blocked``...), so callers use ``yield from``.
+        A backend that does not stream (older version, or an error status) simply replies in JSON."""
+        response = self._send(path, payload, True, stream=True)
+        with response:
+            if 'text/event-stream' not in response.headers.get('Content-Type', ''):
+                return self._read(response, True)
+            try:
+                for raw in response.iter_lines():
+                    line = raw.decode('utf-8')   # bytes: requests would guess Latin-1 for this content type
+                    if not line.startswith('data:'):
+                        continue
+                    event = json.loads(line[5:])
+                    if event.get('type') in PROGRESS_EVENTS:
+                        yield event
+                    else:
+                        return event
+            except (requests.RequestException, ValueError) as e:
+                _logger.warning('AAI backend stream interrupted (%s): %s', path, e)
+        raise UserError(_('The AI service cannot be reached right now. Please try again in a moment.'))
+
+    def _send(self, path, payload, signed, stream=False):
         key = self._license_key()
         if not key:
             raise UserError(_('The AI Assistant is not activated. An administrator must enter the licence key '
@@ -89,12 +118,18 @@ class AaiClient(models.AbstractModel):
                                   'in Settings > AI Assistant.'))
             headers['X-AAI-Signature'] = hmac.new(
                 secret.encode(), f'{timestamp}.{body}'.encode(), hashlib.sha256).hexdigest()
+        if stream:
+            headers['Accept'] = 'text/event-stream'
         url = self._backend_url() + path
         try:
-            response = requests.post(url, data=body.encode(), headers=headers, timeout=TIMEOUT)
+            # with stream, TIMEOUT is the longest wait between two pieces, not for the whole answer
+            return requests.post(url, data=body.encode(), headers=headers, timeout=TIMEOUT, stream=stream)
         except requests.RequestException as e:
             _logger.warning('AAI backend unreachable (%s): %s', url, e)
             raise UserError(_('The AI service cannot be reached right now. Please try again in a moment.'))
+
+    def _read(self, response, signed):
+        """The backend's JSON reply; its error message raised as a UserError."""
         try:
             data = response.json()
         except ValueError:
@@ -146,8 +181,16 @@ class AaiClient(models.AbstractModel):
 
     # ------------------------------------------------------------------- chat
 
-    def chat(self, payload):
-        return self._post('/v1/chat', dict(payload, odoo=self._odoo_info()))
+    # Generators: they yield the progress events when ``stream`` is set (nothing otherwise) and return
+    # the backend's reply. Use ``reply = yield from client.chat(...)``.
 
-    def chat_continue(self, session, results):
-        return self._post('/v1/chat/continue', {'session': session, 'results': results})
+    def chat(self, payload, stream=False):
+        return (yield from self._ask('/v1/chat', dict(payload, odoo=self._odoo_info()), stream))
+
+    def chat_continue(self, session, results, stream=False):
+        return (yield from self._ask('/v1/chat/continue', {'session': session, 'results': results}, stream))
+
+    def _ask(self, path, payload, stream):
+        if stream:
+            return (yield from self._post_stream(path, payload))
+        return self._post(path, payload)

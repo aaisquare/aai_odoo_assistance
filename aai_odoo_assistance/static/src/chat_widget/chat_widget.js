@@ -72,6 +72,8 @@ export class AiAssistantChat extends Component {
             expanded: false,
             loaded: false,
             loading: false,
+            status: "",     // while answering: what the AI is doing ("Searching sales orders…")
+            draft: "",      // while answering: the answer received so far
             conversationId: false,
             messages: [],
         });
@@ -252,12 +254,11 @@ export class AiAssistantChat extends Component {
         this._autoResize();
         this.state.messages.push(this._makeMessage({ role: "user", content: text }));
         this.state.loading = true;
+        this.state.status = "";
+        this.state.draft = "";
         this._scrollToEnd();
         try {
-            const res = await this._call("/aai_odoo_assistance/chat", {
-                message: text,
-                conversation_id: this.state.conversationId,
-            });
+            const res = await this._ask(text);
             if (res.error) {
                 this._pushError(res.error);
             } else {
@@ -271,9 +272,92 @@ export class AiAssistantChat extends Component {
             this._pushError(e.data?.message || e.message || _t("Something went wrong. Please try again."));
         } finally {
             this.state.loading = false;
+            this.state.status = "";
+            this.state.draft = "";
             this._scrollToEnd();
             this._focusInput();
         }
+    }
+
+    /**
+     * Ask the question on the streaming route: while the AI works, the server sends Server-Sent
+     * Events (one ``data: {json}`` block each) that update the typing bubble:
+     *  - status: what the AI is doing ("Searching sales orders…"),
+     *  - token:  the next piece of the answer,
+     *  - reset:  the pieces shown so far were not the answer after all (the AI looks up data first),
+     *  - done:   the end, with the same result as the /chat route ({conversation_id, message | error}).
+     * A proxy that buffers the response only delays the events: the answer still arrives.
+     */
+    async _ask(text) {
+        const body = new URLSearchParams({
+            csrf_token: odoo.csrf_token,
+            message: text,
+            conversation_id: this.state.conversationId || "",
+            context: JSON.stringify(this.user.context),     // active companies
+        });
+        const response = await fetch("/aai_odoo_assistance/chat_stream", {
+            method: "POST",
+            body,
+            headers: { Accept: "text/event-stream" },
+        });
+        if (response.status === 404) {
+            // module files updated but the Odoo server not restarted yet: the old route still works
+            return this._call("/aai_odoo_assistance/chat", {
+                message: text,
+                conversation_id: this.state.conversationId,
+            });
+        }
+        if (!response.ok || !(response.headers.get("Content-Type") || "").includes("text/event-stream")) {
+            // e.g. the session expired (Odoo answers with the login page) or the CSRF token is outdated
+            throw new Error(_t("The AI Assistant could not be reached. Please reload the page and try again."));
+        }
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = "";
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) {
+                break;
+            }
+            buffer += value;
+            let end;
+            while ((end = buffer.indexOf("\n\n")) >= 0) {
+                const block = buffer.slice(0, end);
+                buffer = buffer.slice(end + 2);
+                for (const line of block.split("\n")) {
+                    if (!line.startsWith("data:")) {
+                        continue;
+                    }
+                    const event = JSON.parse(line.slice(5));
+                    if (event.type === "done") {
+                        return event;
+                    }
+                    this._onStreamEvent(event);
+                }
+            }
+        }
+        throw new Error(_t("The connection was interrupted. Please try again."));
+    }
+
+    _onStreamEvent(event) {
+        if (event.type === "status") {
+            this.state.status = event.text || "";
+            this._scrollToEnd();
+        } else if (event.type === "token") {
+            this.state.draft += event.text || "";
+            this._followDraft();
+        } else if (event.type === "reset") {
+            this.state.draft = "";
+        }
+    }
+
+    /** Answer arriving piece by piece: keep its last line in view (no smooth scroll: it would lag). */
+    _followDraft() {
+        setTimeout(() => {
+            const el = this.listRef();
+            if (el) {
+                el.scrollTop = el.scrollHeight;
+            }
+        });
     }
 
     // ----------------------------------------------------------- helpers
